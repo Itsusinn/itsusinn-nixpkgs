@@ -21,6 +21,7 @@
     # Nix modules
     nixosModules = {
       default = import ./nixos { ihsinOverlay = self.overlays.default; };
+      fake-windows = ./nixos/fake-windows/module.nix;
     };
 
   };
