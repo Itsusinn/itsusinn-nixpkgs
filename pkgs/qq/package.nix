@@ -3,9 +3,7 @@
   libuuid,
   cups,
   dpkg,
-  cacert,
-  curl,
-  jq,
+  fetchurl,
   glib,
   libssh2,
   gtk3,
@@ -21,7 +19,6 @@
   nss,
   libxdamage,
   systemdLibs,
-  runCommandLocal,
   stdenv,
   at-spi2-core,
   autoPatchelfHook,
@@ -34,36 +31,12 @@
 
 let
   version = "3.2.36-2026-12-16";
-  url = "https://qqdl.gtimg.cn/qqfile/QQNTV2/9.9.38/release/1f13231a/QQ_3.2.36_261216_amd64_01.deb";
-  hash = "sha256-aNp9YaB5j3nmV4j7jAdJfhgAlUw7cRDlEKV20hMS9Iw=";
-
-  fetchqq =
-    {
-      url,
-      hash,
-    }:
-    runCommandLocal (baseNameOf url)
-      {
-        outputHash = hash;
-        outputHashMode = "flat";
-        nativeBuildInputs = [
-          curl
-          jq
-          cacert
-        ];
-      }
-      ''
-        signedUrl=$(
-          curl -fsS --retry 3 -X POST "https://im.qq.com/http2rpc/gotrpc/noauth/trpc.qqntv2.urlsign.UrlSign/GetSign" \
-            -H "Content-Type: application/json" \
-            -H 'x-oidb: {"uint32_command":"0x9b8e","uint32_service_type":1}' \
-            -d "{\"url\":\"${url}\"}" | jq -er '.data.url'
-        )
-        curl -fL --retry 3 -o "$out" "$signedUrl"
-      '';
 
   pname = "qq";
-  src = fetchqq { inherit url hash; };
+  src = fetchurl {
+    url = "https://github.com/Itsusinn/itsusinn-nixpkgs/releases/download/qq-${version}/QQ_3.2.36_261216_amd64_01.deb";
+    hash = "sha256-aNp9YaB5j3nmV4j7jAdJfhgAlUw7cRDlEKV20hMS9Iw=";
+  };
 in
 stdenv.mkDerivation {
   inherit pname version src;
