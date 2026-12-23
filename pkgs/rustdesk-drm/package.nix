@@ -63,7 +63,14 @@ stdenv.mkDerivation (finalAttrs: {
     mkdir -p $out/bin $out/share
     cp -r usr/share/{applications,icons,rustdesk} $out/share/
     cp -r usr/lib $out/
-    ln -s $out/share/rustdesk/rustdesk $out/bin/rustdesk
+    # Flutter resolves data/flutter_assets relative to argv[0]. A symlink in bin/
+    # makes GUI launches search under bin/ and abort with an invalid VM snapshot.
+    cat > $out/bin/rustdesk <<EOF
+    #!${stdenv.shell}
+    cd $out/share/rustdesk
+    exec $out/share/rustdesk/rustdesk "\$@"
+    EOF
+    chmod +x $out/bin/rustdesk
 
     # root 进程只接受固定的绝对路径。等长替换 Rust 字符串，由 NixOS environment.etc 提供链接。
     python3 - "$out/share/rustdesk/lib/librustdesk.so" <<'PYTHON'
