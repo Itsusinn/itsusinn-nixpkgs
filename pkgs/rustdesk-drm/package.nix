@@ -63,14 +63,8 @@ stdenv.mkDerivation (finalAttrs: {
     mkdir -p $out/bin $out/share
     cp -r usr/share/{applications,icons,rustdesk} $out/share/
     cp -r usr/lib $out/
-    # Flutter resolves data/flutter_assets relative to argv[0]. A symlink in bin/
-    # makes GUI launches search under bin/ and abort with an invalid VM snapshot.
-    cat > $out/bin/rustdesk <<EOF
-    #!${stdenv.shell}
-    cd $out/share/rustdesk
-    exec $out/share/rustdesk/rustdesk "\$@"
-    EOF
-    chmod +x $out/bin/rustdesk
+    mv "$out/share/rustdesk/lib/libapp.so" "$TMPDIR/libapp.so"
+    ln -s "$out/share/rustdesk/rustdesk" "$out/bin/rustdesk"
 
     # root 进程只接受固定的绝对路径。等长替换 Rust 字符串，由 NixOS environment.etc 提供链接。
     python3 - "$out/share/rustdesk/lib/librustdesk.so" <<'PYTHON'
@@ -98,6 +92,14 @@ stdenv.mkDerivation (finalAttrs: {
       xdotool
     ])
   ];
+
+  # libapp.so 是 Dart AOT 快照，改写 RUNPATH 会导致 Flutter 初始化失败。
+  # 等所有 ELF 修补完成后再安装，并与上游原件比对。
+  postPhases = [ "installSnapshotPhase" ];
+  installSnapshotPhase = ''
+    install -m 644 "$TMPDIR/libapp.so" "$out/share/rustdesk/lib/libapp.so"
+    cmp usr/share/rustdesk/lib/libapp.so "$out/share/rustdesk/lib/libapp.so"
+  '';
 
   meta = {
     description = "RustDesk remote desktop with DRM/KMS capture";
