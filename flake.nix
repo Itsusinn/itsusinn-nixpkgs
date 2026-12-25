@@ -22,7 +22,6 @@
     nixosModules = {
       default = import ./nixos { ihsinOverlay = self.overlays.default; };
       fake-windows = ./nixos/fake-windows/module.nix;
-      kwallet-autologin = ./nixos/kwallet-autologin/module.nix;
       rustdesk-drm = ./nixos/rustdesk-drm/module.nix;
     };
 
