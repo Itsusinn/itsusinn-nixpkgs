@@ -7,8 +7,13 @@
 , gnugrep
 , gnused
 , gawk
+, steam-run-free
 }:
 
+let
+  # 不把 /tmp 隔离到私有 tmpfs，让 --prefix /tmp/... 等路径与宿主一致。
+  steam-run = steam-run-free.override { privateTmp = false; };
+in
 writeShellScriptBin "proton-ge" ''
   set -euo pipefail
 
@@ -63,5 +68,8 @@ writeShellScriptBin "proton-ge" ''
   mkdir -p "$prefix"
   export STEAM_COMPAT_DATA_PATH="$prefix"
   export STEAM_COMPAT_CLIENT_INSTALL_PATH="$client"
-  exec "$proton" run "$@"
+  # Proton 假定宿主提供 Steam Linux Runtime 的图形/音频/Vulkan 共享库；
+  # 直接运行会连 Python 导入时加载 libvulkan.so.1 都失败。通过 steam-run-free
+  # 在 Steam 同款 FHS 环境中启动 Proton。
+  exec ${lib.getExe steam-run} "$proton" run "$@"
 ''
