@@ -22,24 +22,8 @@
   fontconfig,
 }:
 
-stdenv.mkDerivation (finalAttrs: {
-  pname = "spotube";
-  version = "6.3.0";
-
-  src = fetchurl {
-    url = "https://github.com/team-spotube/spotube/releases/download/v${finalAttrs.version}/spotube-linux-${finalAttrs.version}-x86_64.tar.xz";
-    hash = "sha256-xu3WSps3t6FLcsO5bp3ViOxRcmcFI4vHevhLFoUw458=";
-  };
-
-  sourceRoot = "spotube-linux-${finalAttrs.version}-x86_64";
-
-  nativeBuildInputs = [
-    autoPatchelfHook
-    makeWrapper
-    wrapGAppsHook3
-  ];
-
-  buildInputs = [
+let
+  runtimeLibraries = [
     glib
     glib-networking
     gtk3
@@ -57,6 +41,25 @@ stdenv.mkDerivation (finalAttrs: {
     fontconfig
     stdenv.cc.cc.lib
   ];
+in
+stdenv.mkDerivation (finalAttrs: {
+  pname = "spotube";
+  version = "6.3.0";
+
+  src = fetchurl {
+    url = "https://github.com/team-spotube/spotube/releases/download/v${finalAttrs.version}/spotube-linux-${finalAttrs.version}-x86_64.tar.xz";
+    hash = "sha256-xu3WSps3t6FLcsO5bp3ViOxRcmcFI4vHevhLFoUw458=";
+  };
+
+  sourceRoot = "spotube-linux-${finalAttrs.version}-x86_64";
+
+  nativeBuildInputs = [
+    autoPatchelfHook
+    makeWrapper
+    wrapGAppsHook3
+  ];
+
+  buildInputs = runtimeLibraries;
 
   dontWrapGApps = true;
 
@@ -74,7 +77,7 @@ stdenv.mkDerivation (finalAttrs: {
   postFixup = ''
     makeWrapper $out/lib/spotube/spotube $out/bin/spotube \
       "''${gappsWrapperArgs[@]}" \
-      --prefix LD_LIBRARY_PATH : "$out/lib/spotube:$out/lib/spotube/lib"
+      --prefix LD_LIBRARY_PATH : "$out/lib/spotube:$out/lib/spotube/lib:${lib.makeLibraryPath runtimeLibraries}"
   '';
 
   meta = {
