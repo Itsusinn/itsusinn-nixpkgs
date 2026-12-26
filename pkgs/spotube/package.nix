@@ -17,7 +17,8 @@
   webkitgtk_4_1,
   systemdLibs,
   libGL,
-  xorg,
+  libx11,
+  libxtst,
   fontconfig,
 }:
 
@@ -51,8 +52,8 @@ stdenv.mkDerivation (finalAttrs: {
     webkitgtk_4_1
     systemdLibs
     libGL
-    xorg.libX11
-    xorg.libXtst
+    libx11
+    libxtst
     fontconfig
     stdenv.cc.cc.lib
   ];
